@@ -1,0 +1,9 @@
+{
+  "title": "Minimax Swap Regret with Full Information",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [{"name": "Zou, Zhen"}],
+  "description": "This preprint determines minimax expected swap regret up to universal constants for every finite number of actions and every horizon in the full-information mixed-play game. A single oblivious law gives the lower bound. A non-constructive minimax argument removes the logarithmic loss from the square-root upper bound. The accompanying programs reproduce finite checks of the proofs.",
+  "keywords": ["online learning", "swap regret", "minimax theory", "full information", "martingales"],
+  "license": "MIT"
+}

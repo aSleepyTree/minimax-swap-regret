@@ -1,0 +1,868 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{22,72,112}
+\usepackage[colorlinks=true,allcolors=ink,bookmarksnumbered=true,
+  pdftitle={Minimax Swap Regret with Full Information},
+  pdfauthor={Zhen Zou},
+  pdfkeywords={online learning, swap regret, minimax theory, martingales}]{hyperref}
+\urlstyle{same}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Rcal}{\mathcal R}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\DeclareMathOperator{\poly}{poly}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\title{\bfseries Minimax Swap Regret with Full Information}
+\author{Zhen Zou\\[-1pt]\small\href{mailto:zouzhen@mail.ustc.edu.cn}{zouzhen@mail.ustc.edu.cn}}
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A learner plays distributions on \(N\) actions and observes the full loss
+vector after each round. Swap regret measures the largest gain from
+redirecting the probability of each action to a fixed destination in
+hindsight. We determine the minimax expected total regret for every
+\(N\ge2\) and \(T\ge1\). With \(A=1+\ln N\) and \(J=1+\ln A\),
+\[
+ V(N,T)\asymp\min\left\{T,\frac{TJ}{1+\ln T},\sqrt{NT}\right\}.
+\]
+In all three regimes, one oblivious law for each pair \(N,T\) forces
+the lower bound against every learner. When \(\eps\to0\) and
+\(\eps A/J\to\infty\), the number of rounds needed for average regret
+at most \(\eps\) is \((\log N)^{\Theta(1/\eps)}\). This rules out a uniform
+\(\exp(O(1/\eps))\,\poly(\log N)\) guarantee. For long horizons we remove
+the factor \(\sqrt{\log N}\) from the classical \(O(\sqrt{NT\log N})\)
+bound by controlling changes in the posterior distribution of a hidden
+swap map. The \(O(\sqrt{NT})\) upper bound is a non-constructive existence
+guarantee via minimax duality.
+
+\medskip\noindent\textbf{Code:} \url{https://github.com/aSleepyTree/minimax-swap-regret}
+\end{abstract}
+
+\section{Introduction}
+An external regret benchmark asks which single action the learner should
+have played. A swap benchmark asks a separate question for each action
+\(i\). Where should the learner have sent all the probability it assigned
+to \(i\)? The destination may depend on \(i\), but must stay the same
+across rounds. There are \(N^N\) possible maps. The logarithm of that
+count naturally leads to a regret bound of order \(\sqrt{TN\ln N}\).
+Yet even when \(T\) is far smaller than \(N\), averaging predictions on
+several time scales can already give sublinear regret
+\cite{peng,dagan}. How much does the size of the action set actually cost?
+
+We answer this question uniformly over both parameters. Two features of
+the answer are visible at different horizons. At \(T=N\), the average
+cost is of order \((\ln\ln N)/\ln N\) as \(N\) grows. For sufficiently
+large \(T\), the count of possible destinations contributes no logarithmic
+factor at all. The same lower-bound construction accounts for both effects.
+
+\subsection{Game and main result}
+Write \([N]=\{1,\ldots,N\}\) and let \(\Delta_N\) be the probability
+simplex. The horizon \(T\) is known. At round \(t\) the learner chooses
+\(p_t\in\Delta_N\) from its history and private randomness, then observes
+\(\ell_t\in[0,1]^N\). Write \(r_t=\ind-\ell_t\) for rewards.
+A map \(F:[N]\to[N]\) sends \(p\) to the distribution with coordinates
+\(F(p)_j=\sum_{i:F(i)=j}p_i\). Total swap regret is
+\begin{equation}\label{eq:score}
+ R=\max_F\sum_{t,i}p_{ti}(\ell_{ti}-\ell_{t,F(i)})
+   =\sum_i\max_j\sum_t p_{ti}(r_{tj}-r_{ti}).
+\end{equation}
+The equality follows by optimizing the destinations independently.
+We evaluate \(\E R\), with the maximum inside the expectation. The
+probabilities enter directly, even if the learner randomizes its choice
+of distribution.
+
+An oblivious adversary commits to a sequence before play, possibly at
+random. An adaptive adversary may also use past distributions and losses.
+A strongly adaptive adversary can additionally observe \(p_t\) before
+selecting \(\ell_t\). For each class \(\mathcal A\), take the infimum
+over learners of the supremum over adversaries in \(\mathcal A\) of
+\(\E R\). Strategies are measurable, have independent private randomness
+and face no computational restrictions. All logarithms are natural unless
+a base is indicated.
+
+\begin{theorem}[Minimax swap regret]\label{thm:main}
+The three adversary classes have the same value \(V(N,T)\).
+For \(N=1\) it is zero. For integers \(N\ge2,\ T\ge1\), put
+\(A=1+\ln N\), \(J=1+\ln A\). Then
+\[
+ \boxed{\displaystyle
+ c\,\Rcal(N,T)\le V(N,T)\le C\,\Rcal(N,T),\qquad
+ \Rcal(N,T)=\min\left\{T,\frac{TJ}{1+\ln T},\sqrt{NT}\right\}.}
+\]
+One may take \(c=1/16000\) and \(C=2^{21}\).
+For each \(N,T\), one oblivious law forces the lower bound against
+every learner. A deterministic policy of mixed actions satisfies the
+upper bound on every path. The \(O(\sqrt{NT})\) guarantee is
+non-constructive and follows by minimax duality.
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Horizon, with \(T_* = N(A/J)^2\) & Average regret \(V(N,T)/T\) up to constants\\
+\midrule
+\(1\le T\le N\) & \(\min\{1,J/(1+\ln T)\}\)\\
+\(N\le T\le T_*\) & \(J/A\)\\
+\(T_*\le T\) & \(\sqrt{N/T}\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+To see the transitions, note that \(1\le J\le A\). The square-root
+rate for average regret is at least one up to \(N\). Between \(N\)
+and \(T_*\) it is at least \(J/A\), while
+\(A\le 1+\ln T\le A+2\ln A\le3A\).
+For \(x=T/T_*\ge1\),
+\[
+ \sqrt{N/T}\,\frac{1+\ln T}{J}\le\frac{3+\ln x}{\sqrt x}\le3,
+\]
+where the last function decreases. Thus the ranges in the table overlap
+at consistent values. Section~\ref{sec:rounds} gives the corresponding
+bounds on the number of rounds.
+
+\subsection{Proof ideas}
+\paragraph{One destination across time.}
+In Section~\ref{sec:tree} we partition time into a tree of intervals.
+An action assigned to an internal node survives a random initial segment
+of its children. We send the action to a representative of the last
+child in which it survives. Conditional on the past, the current child
+is very likely to be that last child, so a single map earns a predictable
+advantage on each active round. Wide splits save depth, which increases
+the advantage. They also require many actions per node. Using binary
+splits close to the leaves keeps the action budget linear in the number
+of leaves. Stopped walks in the leaves extend the construction to long
+horizons.
+
+\paragraph{Stationary play against a hidden map.}
+Section~\ref{sec:dual} pairs each reward path with a comparator in a
+finite dual game. Given a law on these pairs, the learner can play
+a stationary distribution of the current posterior matrix of the map.
+Only changes in this matrix can then contribute to expected gain.
+Bounding each row separately by entropy would still charge for all
+\(N\) destinations. Section~\ref{sec:posterior} uses stationarity a
+second time. Little flow can reach high-mass states through tiny
+entries. Flow from high-mass to low-mass states can also be controlled
+because the endpoints have identical marginal laws. We quantify this
+balance with a weighted potential and sum the resulting bounds over
+probability scales. Section~\ref{sec:multi} combines the estimate
+with the multiscale bound for shorter horizons.
+
+\subsection{Related work and the choice of score}
+\paragraph{Large action spaces.}
+Peng and Rubinstein~\cite[v2, Theorems 1.1 and 1.2, Sections 3 and 5]{peng}
+give a multiscale algorithm that achieves average regret \(\eps\) after
+\((\log N/\eps)^{O(1/\eps)}\) rounds and an oblivious lower bound of
+order at least \(\min\{T/\log T,\sqrt{N^{1-o(1)}T}\}\) in their
+asymptotic formulation. In their proof, a fixed parameter \(\delta>0\)
+sets the branching factor \(2^{1/\delta}\) and the direct \(T/\log T\)
+argument reaches \(T\le N^{1-2\delta}\). Our construction thins action
+pools while keeping every time interval. It gains the factor \(J\) on
+the logarithmic branch and covers the transition through \(T=N\).
+
+Dagan, Daskalakis, Fishelson and Golowich~\cite[Theorem 3.1 and
+Corollary 3.2]{dagan} reduce swap regret to external regret on a tree.
+For \(M^{d-1}\le T\le M^d\), their average bound adds \(3/d\) to the
+average external regret at \(M\). Their Theorem~4.1 gives an oblivious
+average lower bound of order at least
+\(\min\{\log^{-5}T,\sqrt{N/T}\log^{-5}N\}\).
+Pollatos and Marchesi~\cite[Table 1 and Appendix A]{pollatos}
+record the adversarial upper rate \(O(T\log\log(NT)/\log T)\).
+For \(2\le T\le N^2\) this already gives the short-horizon order used
+here. We include a proof to specify integer rounding and constants.
+
+\paragraph{The square-root regime.}
+Blum and Mansour~\cite[Corollary 7]{blum} obtain
+\(O(\sqrt{TN\log N})\) by a stationary-distribution reduction.
+Gerchinovitz~\cite[Theorem 5.3]{gerch} proves a mixed-play
+\(\Omega(\sqrt{NT})\) lower bound for \(N>2\) and
+\(T>\max\{128c_0^2N^5,N\}\) with an absolute \(c_0>0\).
+His Chapter~5, in particular Example~5.3, Theorem~5.4 and Lemma~5.1,
+develops the minimax and binary reductions underlying our finite game.
+Map marginals and entropy also appear in Dann et al.~\cite[Section 4.1]{dann}.
+Lattimore and Szepesv\'ari~\cite[Theorem 3 and Corollary 4]{lattimore}
+use martingale potentials to control Bayesian regret. Here a bound on
+stationary flow lets us combine bounded potentials across scales without
+paying \(\ln N\) in the squared estimate.
+
+\paragraph{Realized actions versus mixed play.}
+Hait et al.\ (NeurIPS 2025)~\cite[\S\S 2--3 and footnote 2]{hait}
+define a mixed score and describe a minimax order
+\(\Theta(\sqrt{dT\log d})\) for \(d\) experts in a range starting at
+order \(d\log d\). Their lower-bound argument in Section~3 counts
+realized selections and invokes Ito (NeurIPS 2020)~\cite[\S\S 3 and 4.1]{ito}.
+Ito evaluates the sampled actions \(I_t\sim p_t\). His adversary blocks
+an action once its selection count reaches \(8T/d\). Even without dummy experts,
+a lower bound on the expected sampled maximum does not transfer to
+\eqref{eq:score}. For fixed losses and distributions, convexity puts
+the mixed maximum at or below the expected sampled maximum. For example,
+play uniformly twice on two actions against losses \((0,1),(1,0)\).
+Mixed regret is zero. With independent samples, only the sequence
+\((2,1)\) earns positive swap gain, equal to two, giving expectation
+\(1/2\). Indeed at \(T=\ceil{8d\ln d}\) the stated order would be
+linear, whereas the multiscale upper bound alone is \(o(T)\).
+This comparison concerns the maximum over all maps. The bounds of
+Hait et al.\ (Theorems 4.1 and 5.1) that adapt to the complexity
+\(c_\varphi\) of a particular comparator \(\varphi\) remain valid.
+
+\section{An oblivious lower bound}\label{sec:tree}
+We construct a joint law of a reward sequence and a single map \(F\).
+The learner observes only rewards. We first show what any prescribed
+tree can achieve, then choose its shape to fit \(N\) actions.
+
+\subsection{Action pools and stopped walks}
+Take an ordered tree with \(q\) leaves, all at depth \(D\), and at least
+two children at each internal node. Height \(h\) counts edges down to
+a leaf. Visit leaves in order for \(B\) rounds each, where \(qB\le T\),
+and fill any remaining rounds with zero rewards. The case \(D=0\)
+is a single leaf.
+
+For \(D\ge1\) assign reward levels and thinning factors by
+\[
+ a_0=\tfrac12,\qquad
+ g_h=\frac1{16D}+\frac1{16h^2},\qquad
+ a_h=a_{h-1}-g_h,\qquad b_h=16\min(D,h^2).
+\]
+Since \(\sum_{h\ge1}h^{-2}\le2\), we have \(a_h\ge5/16\). With
+\(u=\min(D,h^2)\), the cost of thinning is at most half the gap,
+\begin{equation}\label{eq:gap}
+ (1-1/b_h)a_{h-1}-a_h
+ =g_h-a_{h-1}/b_h\ge \frac1{16u}-\frac1{32u}\ge\frac1{32D}.
+\end{equation}
+
+Give each internal node of height \(h\) and arity \(k\) a disjoint pool
+of \(b_h^{k-1}\) actions. All of them are active throughout the first
+child's subtree. At each child boundary retain exactly a fraction
+\(1/b_h\) of the survivors for the next child, choosing uniformly
+among subsets of that size. Use fresh randomness at each boundary
+and node. Child \(j\) starts with \(b_h^{k-j}\) actions. The unique
+final survivor, called the node's \emph{champion}, is active throughout
+the entire node. Every action in the pool has a last active child.
+Given the current set in child \(j<k\), each member has probability
+\(1-1/b_h\) of being in its last active child, even partway through
+the child.
+
+Each leaf has two more actions, labeled \(+1\) and \(-1\), and \(B\)
+independent fair signs \(s_1,\ldots,s_B\), independent across leaves
+and of the pools. Starting at \(S_0=0\), let
+\[
+ L=\ceil{2\sqrt B},\qquad
+ S_u=S_{u-1}+\ind_{\{|S_{u-1}|<L\}}s_u.
+\]
+Call round \(u\) \emph{live} if \(|S_{u-1}|<L\). This includes the
+step that hits the boundary. On a live round every active ancestor
+action at height \(h\) receives \(a_h\), and leaf action \(\sigma\)
+receives \((1+\sigma s_u)/2\). All other actions receive zero.
+After stopping, every action receives zero until the next leaf.
+The time partition is deterministic. Unused actions always earn zero.
+
+Draw the leaf champion \(\sigma_*\) using a fresh coin with
+\(\Prob(\sigma_*=+1\mid S_{0:B})=(1+S_B/L)/2\). This is valid because
+the walk cannot overshoot the integer boundary. Let \(\mathcal H\)
+denote the past just before the current sign, including past signs,
+thinnings already made and the learner's independent seed. It excludes
+future thinnings, champion coins and all hidden map choices.
+On a live round the stopped martingale satisfies
+\[
+ \E[s_u S_B\mid\mathcal H]=\E[s_u S_u\mid\mathcal H]=1.
+\]
+Indeed, first condition through step \(u\), then use the independence
+and fairness of \(s_u\). Hence, writing \(t\) for the global round,
+\begin{equation}\label{eq:leaf}
+ \E[r_t(\sigma_*)\mid\mathcal H]=\tfrac12+\tfrac1{2L},
+ \qquad \E[r_t(\sigma)\mid\mathcal H]=\tfrac12
+ \quad(\sigma\text{ fixed}).
+\end{equation}
+Orthogonality of the increments gives
+\(\E S_B^2=\sum_{u=1}^B\Prob(u\text{ live})\le B\).
+Hitting the boundary entails \(S_B^2=L^2\), so its probability is at
+most \(B/L^2\le1/4\). Counting just paths without a hit gives at least
+\(3B/4\) live rounds in expectation per leaf.
+
+\subsection{One map for all rounds}
+\begin{lemma}\label{lem:tree}
+If the action pools and leaf pairs fit in \(N\) actions, the reward law
+above forces every learner to incur
+\[
+ \E R\ge\frac{3qB}{32}\gamma,\qquad
+ \gamma=\min\left\{\frac1{32D_+},\frac1{2L}\right\},\qquad
+ D_+=\max\{1,D\}.
+\]
+\end{lemma}
+\begin{proof}
+For an internal action \(i\) let \(G(i)\) be the champion of its last
+active child. For a leaf action take its own leaf champion, and for an
+unused action take the root champion. Independently for each source
+choose \(F(i)\) to be the root champion with probability
+\(\delta=\gamma/2\), and \(G(i)\) otherwise. Draw each coin once.
+Keeping these choices hidden lets us expose the thinnings and signs
+in chronological order. The map stays fixed throughout play.
+
+Fix a live round and condition on \(\mathcal H\), which determines
+\(p_t\). For an active source at height \(h\), its current child is its
+last with probability at least \(1-1/b_h\), and with certainty in the
+final child. In that event the destination under \(G\) earns
+\(a_{h-1}\) for an internal child, or has mean at least \(a_0\) for a
+leaf by \eqref{eq:leaf}. The next thinning is independent of the
+current leaf signs and champion coin given the current set. On the
+complementary event the destination earns at least zero. Thus
+\eqref{eq:gap} gives conditional gain at least \(\gamma\). Both
+actions of the current leaf have gain \(1/(2L)\) under \(G\).
+
+Replacing \(G(i)\) by the root champion costs at most \(\delta\) in
+conditional expectation for these sources. For every other source the
+current reward is zero. The root champion earns \(a_D\ge5/16\) if
+\(D>0\) and has mean at least \(1/2\) if \(D=0\). Thus the replacement
+alone gives such a source gain at least \(\delta/4=\gamma/8\).
+Every row therefore has conditional expected gain at least
+\(\gamma/8\) when live and zero on stopped or padded rounds. Weighting
+by \(p_t\) and summing gives at least \(3qB\gamma/32\) in expectation.
+For each path the maximum in \eqref{eq:score} dominates the gain of
+every paired map. Taking the reward marginal proves the claim.
+\end{proof}
+
+\subsection{Fitting the tree into the action set}
+For \(2\le N<128\) take \(q=1\). Otherwise take the largest power of
+two \(q=2^m\le\min\{T,N/128\}\). In either case,
+\begin{equation}\label{eq:budget}
+ q\ge\min\{T,N\}/256,\qquad B=\floor{T/q},\qquad
+ qB\ge T/2,\qquad B\le256\max\{1,T/N\}.
+\end{equation}
+For \(q=1\) use a single leaf. Otherwise set
+\[
+ n=\floor{\log_2 N},\qquad s=\max\{1,\floor{(\log_2 n)/4}\}.
+\]
+If \(s=1\), take \(m\) binary levels. For \(s\ge2\), put
+\(K=2^s\) and \(H=(4s+8)2^s\). Then \(2sH\le2^{4s}\le n\).
+The first inequality is equality at \(s=2\), and the left side grows
+by a factor \(2(s+1)(s+3)/(s(s+2))<16\) per step.
+
+For \(s\ge2\) use \(h_0=0\) bottom binary levels if \(m\le n/2\)
+and \(h_0=H\) otherwise. In the latter case \(H\le n/(2s)<m/s\).
+Write \(m-h_0=ds+r\) with \(0\le r<s\). Above the binary levels
+place \(d\) levels of arity \(K\) and, if \(r>0\), an additional root
+of arity \(2^r\). Call these upper levels wide. The product of the
+arities is \(q\), and
+\begin{equation}\label{eq:depth}
+ D=h_0+\ceil{(m-h_0)/s}\le1+2m/s,\qquad D\le m\le n.
+\end{equation}
+The depth bounds also hold in the all-binary case.
+
+The \(q\) leaves cost \(2q\) actions. The bottom binary pools together
+cost at most \(16q\sum_{h\ge1}h^2/2^h=96q\), by differentiating
+the geometric series twice. Each wide node costs at most
+\((16D)^K\le2^H\), since \(D\le n<2^{4s+4}\). Contracting the
+bottom subtrees leaves \(q/2^{h_0}\) leaves and at most that many
+internal nodes, as all arities are at least two. Thus the wide pools
+cost at most \(q\) if \(h_0=H\), and at most
+\(2^{m+H}\le2^{3n/4}\le N/8\) if \(h_0=0\), since then \(s\ge2\)
+and \(n\ge256\). Both \(99q\) and \(98q+N/8\) fit within \(N\)
+for \(q>1\).
+
+Finally let \(P=\max\{1,(1+\ln T)/J,\sqrt{T/N}\}\), so
+\(\Rcal(N,T)=T/P\). For \(q>1\), \(n+1\le2^{4s+4}\) and
+\(A\le2(n+1)\) imply \(J\le(1+9\ln2)s\).
+By \eqref{eq:depth} and \(m\le\ln T/\ln2\),
+\[
+ D_+\le(19+2/\ln2)P\le22P,\qquad L\le3\sqrt B\le48P,
+\]
+where \(\ln2>2/3\) by strict Jensen for \(1/x\) on \([1,2]\),
+and the bound for \(L\) uses \eqref{eq:budget}. Both inequalities
+also hold for \(q=1\). Thus \(\gamma\ge1/(704P)\).
+Lemma~\ref{lem:tree} now gives
+\[
+ \E R\ge\frac{3}{64\cdot704}\frac{T}{P}
+ \ge\frac1{16000}\Rcal(N,T).
+\]
+
+\section{A finite dual game}\label{sec:dual}
+We now turn to the upper bound. Restrict rewards temporarily to
+\(\{0,1\}^N\). A deterministic policy assigns a distribution \(p(h)\)
+to every binary reward prefix \(h\) of length less than \(T\).
+For a pair consisting of a path \(r=r_{1:T}\) and a map \(F\), let
+\[
+ G(p,r,F)=\sum_{t,i}p_i(r_{<t})(r_{t,F(i)}-r_{ti}).
+\]
+\begin{lemma}\label{lem:dual}
+All three minimax values in Theorem~\ref{thm:main} equal
+\begin{equation}\label{eq:dual}
+ V_b=\min_p\max_{r,F}G(p,r,F)
+     =\max_{\nu}\min_p \E_{\nu}G(p,r,F),
+\end{equation}
+where \(\nu\) ranges over joint laws on binary paths and maps. A
+responding policy observes only the reward prefix.
+\end{lemma}
+\begin{proof}
+The product of the prefix simplices is the convex hull of the finitely
+many pure assignments. The payoff for each pair is linear in this
+array, so finite minimax gives \eqref{eq:dual} with both extrema attained.
+The inner minimum can be taken separately at each prefix.
+
+The path marginal of an optimizing law forces expected regret at least
+\(V_b\) against any randomized learner. Indeed, fixing the learner's
+seed yields a deterministic prefix array, even if it uses its earlier
+decisions. The pathwise maximum dominates the paired map's gain. Now
+integrate over the law and the independent seed.
+
+Conversely, extend an optimal array to real reward histories by playing
+\(\bar p(r_{<t})=\E_Z p(Z_{<t})\), where the coordinates
+\(Z_{ui}\) for \(u<t\) are independent Bernoulli variables with means
+\(r_{ui}\). This is a deterministic polynomial in the observed history.
+For any fixed real path, use independent rounding of the entire path
+to evaluate these means. For every fixed map, independence of
+\(p(Z_{<t})\) and \(Z_t\) gives
+\[
+ G(\bar p,r,F)=\E_Z G(p,Z,F)\le V_b .
+\]
+This holds simultaneously for all maps on every realized path, including
+one generated in response to the current mixed actions. Nesting the
+adversary classes completes the proof.
+\end{proof}
+
+\section{The square-root bound}\label{sec:posterior}
+Fix a law \(\nu\) in \eqref{eq:dual}. Write \(\Fcal_t\) for the
+information in the first \(t\) rewards, \(\Fcal_0\) for the trivial
+field and \(\E_t\) for conditional expectation given \(\Fcal_t\).
+Define the posterior transition matrix
+\[
+ Q_{ij}(t)=\Prob_\nu(F(i)=j\mid\Fcal_t),\qquad 0\le t\le T .
+\]
+Each row is a simplex-valued martingale. Write \(Q=Q(t)\),
+\(Q'=Q(t+1)\). For round \(t+1\) choose a stationary distribution
+\(p=p(t)\), so \(pQ=p\). A limit point of the Ces\`aro averages of
+iterates of any distribution is stationary by telescoping. Choose one
+at each of the finitely many histories. No irreducibility is needed.
+
+\subsection{The gain from one posterior update}
+Set \(d_t=\sum_i p_i\E_t\norm{Q'_{i\cdot}-Q_{i\cdot}}_1\).
+Conditioning first through the new reward and using stationarity gives
+\begin{equation}\label{eq:half}
+\begin{aligned}
+ \E_t\sum_i p_i(r_{t+1,F(i)}-r_{t+1,i})
+ &=\E_t\sum_{i,j}p_i(Q'_{ij}-Q_{ij})r_{t+1,j}\\
+ &\le\sum_i p_i\E_t\norm{(Q'_{i\cdot}-Q_{i\cdot})_+}_1
+ =\frac{d_t}{2}.
+\end{aligned}
+\end{equation}
+The inequality uses \(0\le r_{t+1,j}\le1\). The positive coordinates
+of a zero-sum vector carry exactly half its \(\ell_1\) norm.
+This halves the leading coefficient obtained by charging \(d_t\).
+
+\begin{lemma}[Stationary posterior variation]\label{lem:variation}
+For every such law and every adapted stationary choice,
+\begin{equation}\label{eq:energy}
+ \left(\sum_{t=0}^{T-1}\E d_t^2\right)^{1/2}\le 2^{19}\sqrt N.
+\end{equation}
+\end{lemma}
+By Cauchy--Schwarz, \eqref{eq:half} and \eqref{eq:energy} imply
+\(\E_\nu G\le 2^{18}\sqrt{NT}\) for this response. Since every prior
+admits such a response, Lemma~\ref{lem:dual} gives the same upper bound
+on \(V\). The response uses the prior. Minimax provides existence of a
+single worst-case policy without an efficient procedure for finding it.
+
+The rest of this section proves Lemma~\ref{lem:variation}.
+We attach weights to full paths to control stationary transitions into
+small entries. For a band of log probabilities of size \(k\), the
+resulting bound will save \(k^{-5/4}\) against a cost of \(k\) from
+curvature. This makes the square roots of the bounds summable over
+dyadic \(k\). No step requires independence between rows.
+
+\subsection{Weights along a complete path}
+Let \(f(x)=x/(1+\ln(1/x))^2\) for \(0<x\le1\), with \(f(0)=0\).
+Write
+\[
+ M_{ij}(t)=\max_{0\le u\le t} Q_{ij}(u),\qquad
+ C_i(t)=1+\sum_j f(M_{ij}(t)).
+\]
+Suppress time arguments for the final values \(M_{ij},C_i\).
+
+\paragraph{A uniform exponential moment.}
+At any stopping time \(\tau\le T\) put \(x=Q_{ij}(\tau)\).
+Conditional on \(\Fcal_\tau\), the probability of reaching \(v\ge x\),
+\(v>0\), by time \(T\) is at most \(x/v\). Stop the nonnegative
+martingale at the first such crossing or at \(T\) to see this.
+Growth of the maximum starts above its old value, so integrating
+the crossing bound gives
+\[
+ \E_\tau[f(M_{ij})-f(M_{ij}(\tau))]
+ \le x\int_0^1 f'(v)\frac{dv}{v}
+ =x\int_1^\infty(z^{-2}+2z^{-3})\,dz=2x,
+\]
+where \(z=1+\ln(1/v)\). A zero coordinate stays zero almost surely.
+Summing over the row bounds the expected remaining increase by two.
+Initially \(C_i(0)\le2\), and an increment is at most
+\(\sum_j f(Q_{ij}(t))\le1\). At first passage of \(2+5m\) the gap
+to the next threshold is therefore at least four. Conditional Markov
+and induction give \(\Prob(C_i\ge2+5m)\le2^{-m}\) for integers \(m\ge0\).
+Grouping values in intervals of length five, with values below two
+included in the first group, yields
+\[
+ \E e^{C_i/16}\le\frac{e^{7/16}}{1-e^{5/16}/2}
+ \le\frac{16/9}{1-8/11}<8,
+\]
+using \(e^x\le1/(1-x)\) for \(0\le x<1\).
+
+\paragraph{A bound on incoming weight.}
+Define a substochastic matrix \(W\), columns \(b,\rho\), and weights
+\(R_i\) by
+\[
+ W_{ij}=\frac{f(M_{ij})}{C_i},\qquad b_i=32e^{C_i/16},\qquad
+ \rho=\sum_{m\ge0}(W^\top/2)^m b,\qquad R_i=\rho_i/C_i.
+\]
+The series converges in \(\ell_1\) since the row sums of \(W\) are at
+most one. Thus \(\sum_i\rho_i\le2\sum_i b_i\) and
+\(W^\top\rho=2(\rho-b)\), giving
+\begin{equation}\label{eq:weights}
+ R_i\ge e^{C_i/32}\ge1,\qquad
+ \sum_i R_i f(M_{ij})\le 2C_jR_j,\qquad
+ \E\sum_i R_i\le512N.
+\end{equation}
+For the first bound, \(R_i\ge32e^{C_i/16}/C_i\) and
+\(e^{C_i/32}\ge C_i/32\).
+With \(a_i=1+\ln R_i\), the maximum of \((1+u)^4e^{-u}\) over
+\(u\ge0\) is \(256/e^3<16\) at \(u=3\), since \(e>8/3\). Hence
+\begin{equation}\label{eq:moment}
+ \E\sum_i a_i^4\le8192N.
+\end{equation}
+These weights can differ on continuations of the same history. They
+will only be used to estimate sums after play has been specified.
+
+\subsection{Stationary flow through small entries}
+Fix a full path and a time \(t<T\). Use \(\Prob_*,\E_*\) for the
+auxiliary experiment \(X\sim p,\ Y\sim Q_{X\cdot}\), keeping the
+path fixed. Both endpoints have law \(p\). On positive support put
+\[
+ Z_i=\ln(R_i/p_i),\qquad L=-\ln Q_{XY}.
+\]
+If \(p_j=0\), stationarity forces every \(p_iQ_{ij}=0\), so no missing
+coordinate enters these definitions. We claim
+\begin{equation}\label{eq:tails}
+ \E_*\frac{\exp(Z_X-Z_Y)}{2C_Y(1+L)^2}\le1,\qquad
+ \E_*\exp(L-Z_Y)\le1.
+\end{equation}
+Multiplying the first integrand by \(p_iQ_{ij}\) gives
+\(p_j R_i f(Q_{ij})/(2C_jR_j)\) on positive pairs. Sum over \(i\)
+and use \(f(Q_{ij})\le f(M_{ij})\) and \eqref{eq:weights}, then
+sum over \(j\). The second integrand times the same probability is
+\(p_i p_j/R_j\), whose sum is at most one.
+
+\paragraph{Controlling changes of a power.}
+Define the nonnegative excesses
+\[
+ U=(Z_X-Z_Y-\ln(2C_Y)-2\ln(1+L))_+,\qquad
+ V'=(L-Z_Y)_+ .
+\]
+By \eqref{eq:tails}, each has tail at most \(e^{-u}\) at \(u>0\)
+and expectation at most one. Since \(p_Y\le1\), \eqref{eq:weights}
+gives \(Z_Y\ge\ln R_Y\ge C_Y/32\), hence \(C_Y\le32Z_Y\).
+Also \(1+L\le(1+Z_Y)e^{V'}\). Consequently
+\[
+ (Z_X-Z_Y)_+\le\ln64+3\ln(1+Z_Y)+U+2V'.
+\]
+Take \(\alpha=3/4\) and \(\Delta=(Z_X^\alpha-Z_Y^\alpha)_+\).
+We bound the two ranges separately.
+\begin{itemize}
+\item If \(Z_Y\ge1\), concavity gives
+\(\Delta\le\alpha Z_Y^{-1/4}(Z_X-Z_Y)_+\).
+For \(z\ge1\), \(z^{-1/4}\ln(1+z)\le\ln2+4/e<3\) by maximizing
+\(z^{-1/4}\ln z\). Thus \(\Delta\le\ln64+9+U+2V'\).
+\item If \(Z_Y<1\), subadditivity and \(x^\alpha\le1+x\) for
+\(x\ge0\) give \(\Delta\le1+(Z_X-Z_Y)_+\). Thus
+\(\Delta\le1+\ln64+3\ln2+U+2V'\).
+\end{itemize}
+The first envelope dominates the second since \(1+3\ln2<9\).
+Taking expectation once and using the identical endpoint marginals,
+\begin{equation}\label{eq:drift}
+ \E_*(Z_Y^\alpha-Z_X^\alpha)_+
+ =\E_*\Delta\le\ln64+9+1+2<18.
+\end{equation}
+
+\paragraph{Rows with appreciable mass.}
+For \(k\ge1\), define
+\[
+ w_i=\sum_{j:Q_{ij}\le e^{-k/2}} Q_{ij},\qquad
+ v_i=w_i+e^{-k/2}.
+\]
+We will use
+\begin{equation}\label{eq:flow}
+ \sum_{i:p_i>k^{-2}}\frac{p_i v_i}{a_i}\le256 k^{-3/4}.
+\end{equation}
+The added term costs at most \(e^{-k/2}\). The contribution of \(w_i\)
+is \(\E_*[\ind_{\{p_X>k^{-2},\,L\ge k/2\}}/a_X]\).
+For \(k\ge256\) we have \(2\ln k\le k/16\), by checking the
+endpoint and differentiating. On the indicated event distinguish the
+following cases.
+\begin{enumerate}
+\item If \(Z_X\ge k/8\), then \(\ln R_X\ge k/8-2\ln k\ge k/16\),
+so \(1/a_X\le16/k\).
+\item If \(Z_X<k/8\) and \(Z_Y<k/4\), then \(V'\ge k/4\).
+This has probability at most \(e^{-k/4}\).
+\item If \(Z_X<k/8\) and \(Z_Y\ge k/4\), the upward power change
+is at least \((4^{-3/4}-8^{-3/4})k^{3/4}>k^{3/4}/8\).
+Indeed, the two coefficients are respectively above \(11/32\) and
+below \(7/32\) by fourth powers. By \eqref{eq:drift} this event has
+probability at most \(144 k^{-3/4}\).
+\end{enumerate}
+Using \(e^{-x}\le1/x\), the total is at most
+\((16+4+144+2)k^{-3/4}\). For \(1\le k<256\) the trivial bound
+two suffices. This proves \eqref{eq:flow}.
+
+It follows that
+\begin{equation}\label{eq:rows}
+ \sum_i (p_i/a_i)^2 v_i^{5/3}\le2^{14}k^{-5/4}.
+\end{equation}
+Rows with \(p_i\le k^{-2}\) contribute at most \(2^{5/3}k^{-2}\)
+in total. On other rows \(p_i/a_i\le1\), so each summand is bounded
+by \((p_iv_i/a_i)^{5/3}\). Their sum is at most the \(5/3\) power
+of \eqref{eq:flow}. Use \(2^{5/3}+256^{5/3}\le2^{14}\).
+The gain in the exponent, \(5/4>1\), is essential below.
+
+\subsection{A concave potential for each band}
+Use \(k=1,2,4,\ldots\). In row \(i\), write \(x_j=Q_{ij}\) and
+\(y_j=Q'_{ij}\). Define the band \(I_k(x)=\{j:e^{-2k}<x_j\le e^{-k}\}\)
+and the expected change
+\[
+ b_{tik}=\E_t\sum_{j\in I_k(x)}|y_j-x_j|.
+\]
+The bands are selected using the old entries. For each band use
+\[
+ f_k(x)=\int_0^x\min\{2k,(\ln(1/u)-k)_+\}\,du,\qquad
+ H_k(x)=\frac1{2k}\sum_j f_k(x_j),\qquad P_k(x)=H_k(x)^{1/3}.
+\]
+The scalar function \(f_k\) is nondecreasing and concave. Its derivative
+is bounded by \(2k\) and vanishes above \(e^{-k}\). Thus
+\[
+ f_k(x)\le2kx,\qquad
+ f_k(x)\le\int_0^{e^{-k}}\ln(e^{-k}/u)\,du=e^{-k}.
+\]
+The first estimate gives \(0<H_k(x)\le1\). Splitting at \(e^{-k/2}\)
+and counting at most \(e^{k/2}\) larger entries gives
+\(H_k(x)\le w_i+e^{-k/2}/(2k)\le v_i\).
+By concavity \(B_{tik}=P_k(x)-\E_t P_k(y)\ge0\).
+
+For \(j\in I_k(x)\) and \(d=x_j-y_j>0\), we have
+\(x_j/2>e^{-3k}\). On the interior of \([x_j/2,x_j]\),
+\(-f_k''(u)=1/u\). Integrating just the last half of the drop gives
+\[
+ f_k(x_j)+f_k'(x_j)(y_j-x_j)-f_k(y_j)
+ \ge\int_{x_j-d/2}^{x_j}\frac{u-y_j}{x_j}\,du
+ =\frac{3d^2}{8x_j}\ge\frac{d^2}{4x_j}.
+\]
+All other tangent gaps are nonnegative. The linear terms have zero
+conditional mean. Using the tangent to the cube root at \(H_k(x)\)
+therefore yields
+\[
+ B_{tik}\ge\frac{H_k(x)^{-2/3}}{24k}
+       \sum_{j\in I_k(x)}\frac{\E_t[(x_j-y_j)_+^2]}{x_j}.
+\]
+For each coordinate the expected absolute change equals twice the
+expected drop by martingale centering. Apply Cauchy--Schwarz with
+weights \(x_j\), using \(\sum_{j\in I_k(x)}x_j\le w_i\le v_i\), to get
+\begin{equation}\label{eq:band}
+ b_{tik}^2\le4v_i\sum_{j\in I_k(x)}\frac{\E_t[(x_j-y_j)_+^2]}{x_j}
+ \le96k\,v_i^{5/3} B_{tik}.
+\end{equation}
+
+For the remaining positive entries use \(I_0(x)=\{j:x_j>e^{-1}\}\)
+and the same definitions of \(b,B\) with \(P_0(x)=1-\sum_j x_j^2\).
+At most two indices qualify since \(3/e>1\). Thus
+\begin{equation}\label{eq:zero}
+ B_{ti0}=\E_t\sum_j(y_j-x_j)^2,\qquad b_{ti0}^2\le2 B_{ti0}.
+\end{equation}
+Zeros stay zero almost surely, so these bands cover all changes.
+
+\subsection{Summing the estimates}
+Fix a row and band, including band zero, and let \(S_{ik}=\sum_{t<T}B_{tik}\).
+Here and below \(t<T\) starts at zero. Telescoping the potential gives
+\[
+ \E_t\sum_{u=t}^{T-1}B_{uik}
+ =P_k(Q_{i\cdot}(t))-\E_t P_k(Q_{i\cdot}(T))\le1.
+\]
+Using nonnegativity and the \(\Fcal_t\)-measurability of \(B_{tik}\)
+in a triangular expansion of the square,
+\[
+ \E S_{ik}^2\le2\sum_{t<T}\E\left[B_{tik}\,
+             \E_t\sum_{u=t}^{T-1} B_{uik}\right]
+ \le2\E S_{ik}\le2.
+\]
+The weights \(a_i\) can depend on future observations. We apply
+\emph{unconditional} Cauchy--Schwarz over complete paths and rows,
+using \eqref{eq:moment}, to obtain
+\begin{equation}\label{eq:future}
+ \E\sum_i a_i^2 S_{ik}
+ \le\left(\E\sum_i a_i^4\right)^{1/2}
+     \left(\E\sum_i S_{ik}^2\right)^{1/2}
+ \le128N.
+\end{equation}
+Put \(d_{tk}=\sum_i p_i b_{tik}\). The next comparison holds on
+each complete path after all conditional expectations in
+\eqref{eq:band} have been evaluated. For \(k\ge1\), Cauchy--Schwarz
+and \eqref{eq:rows} give
+\[
+ d_{tk}^2\le96k\left(\sum_i(p_i/a_i)^2 v_i^{5/3}\right)
+                  \left(\sum_i a_i^2 B_{tik}\right)
+ \le96\cdot2^{14}k^{-1/4}\sum_i a_i^2 B_{tik}.
+\]
+Summing and applying \eqref{eq:future} gives
+\(\sum_t\E d_{tk}^2\le2^{28}N k^{-1/4}\).
+For band zero, \eqref{eq:zero} gives \(d_{t0}^2\le2\sum_i B_{ti0}\),
+so the corresponding sum is at most \(2N\).
+Since \(d_t=\sum_k d_{tk}\), the triangle inequality in \(L^2\)
+over rounds and paths now yields
+\[
+ \left(\sum_t\E d_t^2\right)^{1/2}
+ \le\sqrt N\left(\sqrt2+2^{14}\sum_{m\ge0}2^{-m/8}\right)
+ \le2^{19}\sqrt N.
+\]
+Indeed \((16/15)^8<2\) makes the geometric sum less than 16.
+Each fixed prior has finite support, so only finitely many bands are
+occupied. The estimate is uniform in the smallest positive probability.
+This proves Lemma~\ref{lem:variation}.
+
+\section{Multiscale play and completion of the proof}\label{sec:multi}
+For shorter horizons we use multiscale exponential weights
+\cite{dagan,peng}. We specify how to handle incomplete blocks.
+Let \(M=\ceil{A^3}\ge2\) and \(d=\floor{\ln T/\ln M}\).
+Suppose first that \(d\ge1\). At level \(h=0,\ldots,d\), partition
+time from round one into blocks of length \(M^h\), truncating the
+last as necessary. There may be several top-level blocks. Level zero
+consists of individual rounds.
+
+In each block of level \(h\ge1\), start exponential weights with every
+weight equal to one. Predict with the normalized weights \(u\), holding
+the prediction fixed throughout each level-\((h-1)\) child. Before the
+next child, multiply weight \(i\) by \(\exp(-\eta x_i)\), where \(x\)
+is the preceding child's average loss and
+\(\eta=\sqrt{2\ln N/M}\). At each round play the uniform average of
+the \(d\) predictions. The update needs only observed losses.
+
+For a full block, the log ratio of successive total weights is at most
+\(-\eta\langle u,x\rangle+\eta^2/2\), by
+\(e^{-z}\le1-z+z^2/2\) for \(z\ge0\) and \(\ln y\le y-1\).
+Comparing the final sum with the best action's weight gives external
+regret at most \(\ln N/\eta+M\eta/2=\sqrt{2M\ln N}\) in child units.
+Each unit represents \(M^{h-1}\) rounds.
+
+For an interval \(I\) write \(b(I)=\max_j\sum_{t\in I}r_{tj}\)
+and let \(B_h\) be the sum of \(b(I)\) over the level-\(h\) blocks.
+Fix a map \(F\). In a full block \(I\), the level prediction earns at
+least \(b(I)-|I|\sqrt{2\ln N/M}\). Its image under \(F\) earns at
+most the sum of the child best rewards, since it is constant within
+each child. For a partial block we can replace the error by \(|I|\)
+because the gain is at most \(|I|\) and \(b(I)\) is no larger than
+the sum of the child best rewards. There is at most one partial block
+per level. Linearity of \(F\) on distributions lets us telescope before
+maximizing over maps,
+\begin{equation}\label{eq:multi}
+ R\le\frac{B_0-B_d}{d}+T\sqrt{\frac{2\ln N}{M}}+
+         \frac1d\sum_{h=1}^d M^h
+ \le\frac{3T}{d}+T\sqrt{\frac{2\ln N}{M}}.
+\end{equation}
+Indeed \(B_0\le T\), \(B_d\ge0\), and \(\sum_h M^h\le2M^d\le2T\).
+
+For \(T\le N^2\), use \(\ln M\le\ln2+3\ln A\le3J\).
+When \(d=0\), \(1+\ln T\le4J\) and the trivial bound \(R\le T\)
+suffices. Otherwise \(d\ge\ln T/(2\ln M)\), so
+\[
+ \frac3d\le\frac{18J}{\ln T}\le\frac{45J}{1+\ln T},
+ \qquad
+ \sqrt{\frac{2\ln N}{M}}\le\frac{\sqrt2}{A}
+ \le\frac{2\sqrt2}{1+\ln T},
+\]
+where \(\ln T\ge\ln2>2/3\). Thus a coefficient of 48 suffices on
+the logarithmic branch in this range.
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:main}]
+For \(T>N^2\), \(\sqrt{N/T}\le T^{-1/4}\) and
+\((1+\ln T)T^{-1/4}\le4\) by differentiation.
+Thus the square-root bound also supplies the logarithmic branch here
+at a cost of at most a factor four. Together with \(R\le T\) and
+\eqref{eq:multi}, this gives the stated upper bound by choosing the
+best guarantee for \(N,T\). Lemma~\ref{lem:dual} gives equality of the
+values and pathwise attainment. Section~\ref{sec:tree} gives the
+oblivious lower bound. For \(N=1\) every map is the identity.
+\end{proof}
+
+\begin{remark}[Constants and finite checks]
+The coefficient \(2^{19}\) in Lemma~\ref{lem:variation} bounds the
+norm of \(d_t\). Using \(d_t\) itself for gain gives the conservative
+square-root coefficient \(2^{19}\) and simultaneous coefficient
+\(4\cdot2^{19}=2^{21}\) in \texttt{verify\_constants.py}.
+Equation~\eqref{eq:half} sharpens the former to \(2^{18}\).
+Likewise, \eqref{eq:zero} implies the looser test \(b_{ti0}^2\le3B_{ti0}\)
+in \texttt{verify\_posterior.py}. The finite checks illustrate the
+inequalities and the small games. The bounds for arbitrary \(N,T\)
+follow from the proofs above.
+\end{remark}
+
+\section{Round complexity}\label{sec:rounds}
+Let \(M_1(N,\eps)\) be the first positive integer \(T\) with
+\(V(N,T)/T\le\eps\), and \(M_\infty(N,\eps)\) the first horizon from
+which this holds at every later integer horizon, including itself.
+The policy may depend on the horizon. For \(b>0\) write
+\[
+ H_b(N,\eps)=\min\left\{\exp(bJ/\eps-1),\,b^2N/\eps^2\right\}.
+\]
+\begin{corollary}\label{cor:rounds}
+For \(N\ge2\) and \(0<\eps<c\), with \(c,C\) as in
+Theorem~\ref{thm:main},
+\[
+ H_c(N,\eps)\le M_1(N,\eps)\le M_\infty(N,\eps)
+ \le\ceil{H_C(N,\eps)}.
+\]
+If \(\eps\to0\) and \(\eps A/J\to\infty\), both round counts are
+\((\log N)^{\Theta(1/\eps)}\). If \(0<\eps\le cJ/(4A)\), both are
+\(\Theta(N/\eps^2)\).
+\end{corollary}
+\begin{proof}
+Since \(\eps<c\), success requires \(J/(1+\ln T)\le\eps/c\) or
+\(\sqrt{N/T}\le\eps/c\). Either condition with \(C\) replacing \(c\)
+suffices. Both expressions decrease in \(T\), so the claim needs no
+monotonicity assumption on the exact values.
+
+When \(\eps A/J\to\infty\) and \(\eps\to0\), eventually
+\(CJ/\eps<A\), so the exponential upper threshold is at most \(N\).
+In this range the lower bound requires \(T\ge\exp(cJ/\eps-1)\).
+Thus the logarithms of both counts have order \(J/\eps\).
+The constants are inside the exponent.
+
+For high accuracy put \(y=c/\eps\ge4A/J\ge4\). Then
+\(yJ-2\ln y\ge A\), since the left side increases for \(y\ge4\)
+and at \(4A/J\) it suffices that \(3A\ge2\ln(4A)\). This holds at
+\(A=1\) and the slack increases. Hence
+\(\exp(cJ/\eps-1)\ge c^2N/\eps^2\). The lower minimum selects the
+quadratic threshold, and the upper bound follows from the same branch.
+\end{proof}
+
+In particular, set \(\eps=1/J\) and let \(N\) grow. The necessary
+logarithm of the horizon is \(\Omega(J^2)\), whereas any uniform
+\(\exp(O(1/\eps))\,\poly(\log N)\) bound of fixed polynomial degree
+would have logarithm \(O(J)\). For \(\eps\ge c\) the upper threshold
+still suffices, but the lower argument can no longer exclude the
+linear branch. For \(\eps\ge1\) a single round always suffices.
+
+\section*{Acknowledgments}
+This work was carried out with the help of AI. The author takes full responsibility for the content.
+
+\clearpage
+\pdfbookmark[1]{References}{references}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
