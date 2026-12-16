@@ -35,74 +35,74 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We determine the minimax expected total swap regret of full-information
-online learning up to universal constants for every action count \(N\ge2\)
-and every horizon \(T\ge1\). Writing \(A=1+\ln N\) and \(J=1+\ln A\),
+We study full-information swap regret evaluated on the learner's mixed
+actions. The minimax expected total regret \(V(N,T)\) is the same
+against oblivious, adaptive, and strongly adaptive adversaries.
+For \(N\ge2\) actions and \(T\ge1\) rounds, we prove that
 \[
  V(N,T)\asymp\min\left\{T,\frac{TJ}{1+\ln T},\sqrt{NT}\right\},
 \]
-with identical minimax value against oblivious, adaptive, and strongly
-adaptive adversaries. This characterization closes two central gaps in
-swap-regret theory simultaneously. First, in the large-action regime
-(\(\eps\to0\) with \(\eps A/J\to\infty\)), achieving average swap regret
-at most \(\eps\) requires \((\log N)^{\Theta(1/\eps)}\) rounds, pinning
-down the exact exponent of \(\log N\) and ruling out any uniform
-\(\exp(O(1/\eps))\,\poly(\log N)\) guarantee. Second, in the long-horizon
-regime \(T\ge N(A/J)^2\), we eliminate the classical \(\sqrt{\log N}\)
-factor from \(O(\sqrt{NT\log N})\) to obtain the tight \(O(\sqrt{NT})\)
-rate in the mixed-play model, showing that the naive \(N^N\)-map union
-bound pays an avoidable logarithmic overhead (whereas \(\Omega(\sqrt{NT\log N})\)
-barriers rely on realized-action scoring). A single oblivious lower-bound
-construction matches all three regimes uniformly through the crossover.
-The \(O(\sqrt{NT})\) upper bound is established via minimax duality and a
-summable bound on posterior-row changes under stationary play; it is a
-non-constructive existence guarantee, while an explicit multiscale Hedge
-algorithm achieves the tight small-horizon rate.
+where \(A=1+\ln N\) and \(J=1+\ln A\). For each \(N,T\), a single
+oblivious law gives the lower bound against every learner, with
+universal constants across all three regimes.
+
+As \(\eps\to0\) with \(\eps A/J\to\infty\), the number of rounds needed
+for average regret at most \(\eps\) is \((\log N)^{\Theta(1/\eps)}\).
+This rules out a uniform \(\exp(O(1/\eps))\,\poly(\log N)\) guarantee.
+
+An explicit multiscale Hedge algorithm attains the rate for \(T\le N\).
+For \(T\ge N(A/J)^2\), we improve the classical \(O(\sqrt{NT\log N})\)
+upper bound for mixed play to \(O(\sqrt{NT})\), matching the lower
+bound up to a universal constant. This non-constructive existence
+guarantee follows from minimax duality. Under stationary play, we
+control changes in the rows of the posterior matrix of a hidden swap
+map by estimates that are summable over probability scales.
 
 \medskip\noindent\textbf{Code:} \url{https://github.com/aSleepyTree/minimax-swap-regret}
 \end{abstract}
 
 \section{Introduction}
-An external regret benchmark asks which single action the learner should
-have played. A swap benchmark asks a separate question for each action
-\(i\). Where should the learner have sent all the probability it assigned
-to \(i\)? The destination may depend on \(i\), but must stay the same
-across rounds. There are \(N^N\) possible maps. The logarithm of that
-count naturally leads to a regret bound of order \(\sqrt{TN\ln N}\).
-Yet even when \(T\) is far smaller than \(N\), averaging predictions on
-several time scales can already give sublinear regret
-\cite{peng,dagan}. How much does the size of the action set actually cost?
+External regret compares the learner's cumulative loss with that of
+a single action chosen in hindsight. Swap regret allows the comparator
+to redirect the probability assigned to each action \(i\) to a separate
+destination \(F(i)\), fixed across rounds. For this mixed-play score,
+Blum and Mansour~\cite{blum} give an \(O(\sqrt{TN\ln N})\) upper bound,
+while Gerchinovitz~\cite{gerch} proves an \(\Omega(\sqrt{NT})\) lower
+bound for \(N>2\) and sufficiently long horizons. At short horizons,
+multiscale algorithms~\cite{peng,dagan} achieve any fixed positive
+accuracy in a number of rounds polylogarithmic in \(N\).
 
-We answer this question uniformly over both parameters. Two features of
-the answer are visible at different horizons. At \(T=N\), the average
-cost is of order \((\ln\ln N)/\ln N\) as \(N\) grows. For sufficiently
-large \(T\), the count of possible destinations contributes no logarithmic
-factor at all. The same lower-bound construction accounts for both effects.
+The minimax average regret passes through three regimes.
+For \(N\ge2\), write \(A=1+\ln N\), \(J=1+\ln A\), and \(T_*=N(A/J)^2\).
+Up to \(T=N\), the rate is of order \(\min\{1,J/(1+\ln T)\}\).
+Throughout \(N\le T\le T_*\) it stays within constant factors of
+\(J/A\), which is of order \((\ln\ln N)/\ln N\) as \(N\) grows.
+From \(T_*\) onward the average regret has order \(\sqrt{N/T}\),
+with no logarithmic factor.
 
 \subsection{Game and main result}
-Write \([N]=\{1,\ldots,N\}\) and let \(\Delta_N\) be the probability
-simplex. The horizon \(T\) is known. At round \(t\) the learner chooses
-\(p_t\in\Delta_N\) from its history and private randomness, then observes
-\(\ell_t\in[0,1]^N\). Write \(r_t=\ind-\ell_t\) for rewards.
-A map \(F:[N]\to[N]\) sends \(p\) to the distribution with coordinates
-\(F(p)_j=\sum_{i:F(i)=j}p_i\). Total swap regret is
+Let \([N]=\{1,\ldots,N\}\) and let \(\Delta_N\) denote the probability
+simplex. At each round \(t\) of a known horizon \(T\), the learner
+chooses \(p_t\in\Delta_N\) using its history and private randomness,
+then observes the full loss vector \(\ell_t\in[0,1]^N\).
+Write \(r_t=\ind-\ell_t\) for the corresponding rewards. A map
+\(F:[N]\to[N]\) sends \(p\) to the distribution with coordinates
+\(F(p)_j=\sum_{i:F(i)=j}p_i\). The total swap regret is
 \begin{equation}\label{eq:score}
  R=\max_F\sum_{t,i}p_{ti}(\ell_{ti}-\ell_{t,F(i)})
    =\sum_i\max_j\sum_t p_{ti}(r_{tj}-r_{ti}).
 \end{equation}
-The equality follows by optimizing the destinations independently.
-We evaluate \(\E R\), with the maximum inside the expectation. The
-probabilities enter directly, even if the learner randomizes its choice
-of distribution.
+The equality holds because the destinations can be optimized independently.
+We evaluate \(\E R\) with the maximum inside the expectation, using
+the mixed probabilities directly.
 
-An oblivious adversary commits to a sequence before play, possibly at
-random. An adaptive adversary may also use past distributions and losses.
-A strongly adaptive adversary can additionally observe \(p_t\) before
-selecting \(\ell_t\). For each class \(\mathcal A\), take the infimum
-over learners of the supremum over adversaries in \(\mathcal A\) of
-\(\E R\). Strategies are measurable, have independent private randomness
-and face no computational restrictions. All logarithms are natural unless
-a base is indicated.
+An oblivious adversary commits to a possibly random loss sequence before
+play. An adaptive adversary may also use past distributions and losses,
+and a strongly adaptive one may see \(p_t\) before choosing \(\ell_t\).
+For each class the value is the infimum over learners of the supremum
+of \(\E R\) over adversaries in that class. Strategies are measurable
+and computationally unrestricted, with independent private randomness.
+Logarithms are natural unless specified.
 
 \begin{theorem}[Minimax swap regret]\label{thm:main}
 The three adversary classes have the same value \(V(N,T)\).
@@ -132,101 +132,104 @@ Horizon, with \(T_* = N(A/J)^2\) & Average regret \(V(N,T)/T\) up to constants\\
 \end{tabular}
 \end{center}
 
-To see the transitions, note that \(1\le J\le A\). The square-root
-rate for average regret is at least one up to \(N\). Between \(N\)
-and \(T_*\) it is at least \(J/A\), while
-\(A\le 1+\ln T\le A+2\ln A\le3A\).
-For \(x=T/T_*\ge1\),
+Indeed, \(1\le J\le A\) and \(\sqrt{N/T}\ge1\) for \(T\le N\).
+On \([N,T_*]\) we have \(\sqrt{N/T}\ge J/A\) and
+\(A\le 1+\ln T\le A+2\ln A\le3A\). Beyond \(T_*\), setting
+\(x=T/T_*\ge1\) gives
 \[
  \sqrt{N/T}\,\frac{1+\ln T}{J}\le\frac{3+\ln x}{\sqrt x}\le3,
 \]
-where the last function decreases. Thus the ranges in the table overlap
-at consistent values. Section~\ref{sec:rounds} gives the corresponding
-bounds on the number of rounds.
+since the last function decreases on \([1,\infty)\).
+Section~\ref{sec:rounds} gives the corresponding round complexities.
 
 \subsection{Proof ideas}
 \paragraph{One destination across time.}
-In Section~\ref{sec:tree} we partition time into a tree of intervals.
-An action assigned to an internal node survives a random initial segment
-of its children. We send the action to a representative of the last
-child in which it survives. Conditional on the past, the current child
-is very likely to be that last child, so a single map earns a predictable
-advantage on each active round. Wide splits save depth, which increases
-the advantage. They also require many actions per node. Using binary
-splits close to the leaves keeps the action budget linear in the number
-of leaves. Stopped walks in the leaves extend the construction to long
-horizons.
+In the tree of time intervals in Section~\ref{sec:tree}, each internal
+node has a pool of actions that thins randomly between successive
+children. We map each action to the champion of the last child in which
+it survives. Given the past, an active action is likely to be in that
+child already, so this fixed choice gives a positive expected gain on
+live rounds. With small probability we use the root champion instead,
+ensuring a gain even for inactive actions. Wide splits reduce the depth
+and allow larger reward gaps, but require larger pools. Binary splits
+near the leaves keep the cost of the bottom levels linear in the number
+of leaves. For long horizons, a stopped walk in each leaf of length
+\(B\) gives its champion an expected advantage of order \(1/\sqrt B\)
+per live round over either leaf action.
 
 \paragraph{Stationary play against a hidden map.}
-Section~\ref{sec:dual} pairs each reward path with a comparator in a
-finite dual game. Given a law on these pairs, the learner can play
-a stationary distribution of the current posterior matrix of the map.
-Only changes in this matrix can then contribute to expected gain.
-Bounding each row separately by entropy would still charge for all
-\(N\) destinations. Section~\ref{sec:posterior} uses stationarity a
-second time. Little flow can reach high-mass states through tiny
-entries. Flow from high-mass to low-mass states can also be controlled
-because the endpoints have identical marginal laws. We quantify this
-balance with a weighted potential and sum the resulting bounds over
-probability scales. Section~\ref{sec:multi} combines the estimate
-with the multiscale bound for shorter horizons.
+In the finite dual game of Section~\ref{sec:dual}, a prior pairs reward
+paths with hidden maps \(F\). Given the rewards so far, let row \(i\)
+of \(Q\) be the posterior law of \(F(i)\). Playing \(p\) with \(pQ=p\)
+cancels the predictable gain, leaving only the effect of the next
+posterior update. A separate entropy estimate for each row would cost
+a factor of \(\ln N\) in the squared bound. Section~\ref{sec:posterior}
+uses stationarity a second time. Since the endpoints of a stationary
+transition have identical marginal laws, the expected increase of a
+weighted potential equals its expected decrease. This bounds the flow
+through small entries. Combining the flow estimate with a concave
+potential at each probability scale gives summable bounds on the
+updates. Minimax duality turns the responses to individual priors into
+a worst-case guarantee, which Section~\ref{sec:multi} combines with
+multiscale Hedge for shorter horizons.
 
 \subsection{Related work and the choice of score}
 \paragraph{Large action spaces.}
 Peng and Rubinstein~\cite[v2, Theorems 1.1 and 1.2, Sections 3 and 5]{peng}
-give a multiscale algorithm that achieves average regret \(\eps\) after
-\((\log N/\eps)^{O(1/\eps)}\) rounds and an oblivious lower bound of
-order at least \(\min\{T/\log T,\sqrt{N^{1-o(1)}T}\}\) in their
-asymptotic formulation. In their proof, a fixed parameter \(\delta>0\)
-sets the branching factor \(2^{1/\delta}\) and the direct \(T/\log T\)
-argument reaches \(T\le N^{1-2\delta}\). Our construction thins action
-pools while keeping every time interval. It gains the factor \(J\) on
-the logarithmic branch and covers the transition through \(T=N\).
+achieve average regret at most \(\eps\) in
+\((\log N/\eps)^{O(1/\eps)}\) rounds and state an oblivious lower
+bound of \(\Omega(\min\{T/\log T,\sqrt{N^{1-o(1)}T}\})\) on total
+regret. For fixed \(\delta>0\) their tree has branching factor
+\(2^{1/\delta}\), and the direct \(T/\log T\) argument reaches
+\(T\le N^{1-2\delta}\). By retaining every interval and thinning
+action pools, we obtain the factor \(J\) on the logarithmic branch
+and a bound valid through \(T=N\).
 
+For \(M\ge2\) and \(M^{d-1}\le T\le M^d\), the tree reduction of
 Dagan, Daskalakis, Fishelson and Golowich~\cite[Theorem 3.1 and
-Corollary 3.2]{dagan} reduce swap regret to external regret on a tree.
-For \(M^{d-1}\le T\le M^d\), their average bound adds \(3/d\) to the
-average external regret at \(M\). Their Theorem~4.1 gives an oblivious
-average lower bound of order at least
-\(\min\{\log^{-5}T,\sqrt{N/T}\log^{-5}N\}\).
-Pollatos and Marchesi~\cite[Table 1 and Appendix A]{pollatos}
-record the adversarial upper rate \(O(T\log\log(NT)/\log T)\).
-For \(2\le T\le N^2\) this already gives the short-horizon order used
-here. We include a proof to specify integer rounding and constants.
+Corollary 3.2]{dagan} bounds average swap regret by average external
+regret at horizon \(M\) plus \(3/d\). Their Theorem~4.1 gives an
+oblivious average lower bound of
+\(\Omega(\min\{\log^{-5}T,\sqrt{N/T}\log^{-5}N\})\).
+Pollatos and Marchesi~\cite[Table 1 and Appendix A]{pollatos} record
+the multiscale bound \(O(T\log\log(NT)/\log T)\) on total regret,
+which implies our logarithmic upper bound for \(2\le T\le N^2\).
+We give the rounding details and constants in Section~\ref{sec:multi}.
 
 \paragraph{The square-root regime.}
-Blum and Mansour~\cite[Corollary 7]{blum} obtain
-\(O(\sqrt{TN\log N})\) by a stationary-distribution reduction.
-Gerchinovitz~\cite[Theorem 5.3]{gerch} proves a mixed-play
-\(\Omega(\sqrt{NT})\) lower bound for \(N>2\) and
+Blum and Mansour~\cite[Corollary 7]{blum} obtain \(O(\sqrt{TN\log N})\)
+by a stationary-distribution reduction. Gerchinovitz~\cite[Theorem 5.3]{gerch}
+proves a mixed-play lower bound of \(\Omega(\sqrt{NT})\) for \(N>2\) and
 \(T>\max\{128c_0^2N^5,N\}\) with an absolute \(c_0>0\).
-His Chapter~5, in particular Example~5.3, Theorem~5.4 and Lemma~5.1,
-develops the minimax and binary reductions underlying our finite game.
-Map marginals and entropy also appear in Dann et al.~\cite[Section 4.1]{dann}.
-Lattimore and Szepesv\'ari~\cite[Theorem 3 and Corollary 4]{lattimore}
-use martingale potentials to control Bayesian regret. Here a bound on
-stationary flow lets us combine bounded potentials across scales without
-paying \(\ln N\) in the squared estimate.
+His Chapter~5 (Example~5.3, Theorem~5.4 and Lemma~5.1) gives the
+minimax and binary reductions underlying our finite game.
+Dann et al.~\cite[Section 4.1]{dann} use map marginals to compute an
+entropy regularizer, while Lattimore and
+Szepesv\'ari~\cite[Theorem 3 and Corollary 4]{lattimore} use martingale
+potentials to control Bayesian regret. Here stationary flow controls
+the sum over scales without a logarithmic factor.
 
 \paragraph{Realized actions versus mixed play.}
 Hait et al.\ (NeurIPS 2025)~\cite[\S\S 2--3 and footnote 2]{hait}
-define a mixed score and describe a minimax order
-\(\Theta(\sqrt{dT\log d})\) for \(d\) experts in a range starting at
-order \(d\log d\). Their lower-bound argument in Section~3 counts
-realized selections and invokes Ito (NeurIPS 2020)~\cite[\S\S 3 and 4.1]{ito}.
-Ito evaluates the sampled actions \(I_t\sim p_t\). His adversary blocks
-an action once its selection count reaches \(8T/d\). Even without dummy experts,
-a lower bound on the expected sampled maximum does not transfer to
-\eqref{eq:score}. For fixed losses and distributions, convexity puts
-the mixed maximum at or below the expected sampled maximum. For example,
-play uniformly twice on two actions against losses \((0,1),(1,0)\).
-Mixed regret is zero. With independent samples, only the sequence
-\((2,1)\) earns positive swap gain, equal to two, giving expectation
-\(1/2\). Indeed at \(T=\ceil{8d\ln d}\) the stated order would be
-linear, whereas the multiscale upper bound alone is \(o(T)\).
-This comparison concerns the maximum over all maps. The bounds of
-Hait et al.\ (Theorems 4.1 and 5.1) that adapt to the complexity
-\(c_\varphi\) of a particular comparator \(\varphi\) remain valid.
+define a mixed score and state a minimax order of
+\(\Theta(\sqrt{dT\log d})\) for \(d\) experts in the range
+\(d\log d\lesssim T\lesssim d^{3/2}/\log d\).
+Their lower-bound argument in Section~3 counts realized selections and
+invokes Ito (NeurIPS 2020)~\cite[\S\S 3 and 4.1]{ito}, who scores
+sampled actions \(I_t\sim p_t\) and blocks an action once its past
+selection count reaches \(8T/d\).
+
+Even without dummy experts, this lower bound does not transfer to
+\eqref{eq:score}. For fixed distributions and losses, Jensen's inequality
+bounds the mixed maximum from above by the expected sampled maximum.
+For example, playing uniformly in both rounds against losses
+\((0,1),(1,0)\) gives zero mixed regret. With independent samples,
+only \((2,1)\) incurs positive regret, equal to two, so the expectation
+is \(1/2\). At \(T=\ceil{8d\ln d}\) the stated order would be linear,
+whereas the multiscale bound alone gives \(o(T)\) for mixed play.
+This comparison concerns the maximum over all maps and leaves intact
+the bounds of Hait et al.\ (Theorems 4.1 and 5.1) that adapt to
+comparator complexity \(c_\varphi\).
 
 \section{An oblivious lower bound}\label{sec:tree}
 We construct a joint law of a reward sequence and a single map \(F\).
@@ -864,8 +867,8 @@ would have logarithm \(O(J)\). For \(\eps\ge c\) the upper threshold
 still suffices, but the lower argument can no longer exclude the
 linear branch. For \(\eps\ge1\) a single round always suffices.
 
-\section*{Acknowledgments}
-This work was carried out with the help of AI. The author takes full responsibility for the content.
+\paragraph{Disclosure of AI assistance.}
+Large language models assisted with exploratory calculations, verification scripts, drafting, and proofreading; all research decisions, mathematical proofs, citations, and claims are reviewed and taken full responsibility for by the author.
 
 \clearpage
 \pdfbookmark[1]{References}{references}
