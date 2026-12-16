@@ -29,29 +29,35 @@
 \clubpenalty=10000
 \widowpenalty=10000
 \title{\bfseries Minimax Swap Regret with Full Information}
-\author{Zhen Zou\\[-1pt]\small\href{mailto:zouzhen@mail.ustc.edu.cn}{zouzhen@mail.ustc.edu.cn}}
-\date{December 17, 2026}
+\author{Zhen Zou}
+\date{}
 
 \begin{document}
 \maketitle
 \begin{abstract}
-A learner plays distributions on \(N\) actions and observes the full loss
-vector after each round. Swap regret measures the largest gain from
-redirecting the probability of each action to a fixed destination in
-hindsight. We determine the minimax expected total regret for every
-\(N\ge2\) and \(T\ge1\). With \(A=1+\ln N\) and \(J=1+\ln A\),
+We determine the minimax expected total swap regret of full-information
+online learning up to universal constants for every action count \(N\ge2\)
+and every horizon \(T\ge1\). Writing \(A=1+\ln N\) and \(J=1+\ln A\),
 \[
- V(N,T)\asymp\min\left\{T,\frac{TJ}{1+\ln T},\sqrt{NT}\right\}.
+ V(N,T)\asymp\min\left\{T,\frac{TJ}{1+\ln T},\sqrt{NT}\right\},
 \]
-In all three regimes, one oblivious law for each pair \(N,T\) forces
-the lower bound against every learner. When \(\eps\to0\) and
-\(\eps A/J\to\infty\), the number of rounds needed for average regret
-at most \(\eps\) is \((\log N)^{\Theta(1/\eps)}\). This rules out a uniform
-\(\exp(O(1/\eps))\,\poly(\log N)\) guarantee. For long horizons we remove
-the factor \(\sqrt{\log N}\) from the classical \(O(\sqrt{NT\log N})\)
-bound by controlling changes in the posterior distribution of a hidden
-swap map. The \(O(\sqrt{NT})\) upper bound is a non-constructive existence
-guarantee via minimax duality.
+with identical minimax value against oblivious, adaptive, and strongly
+adaptive adversaries. This characterization closes two central gaps in
+swap-regret theory simultaneously. First, in the large-action regime
+(\(\eps\to0\) with \(\eps A/J\to\infty\)), achieving average swap regret
+at most \(\eps\) requires \((\log N)^{\Theta(1/\eps)}\) rounds, pinning
+down the exact exponent of \(\log N\) and ruling out any uniform
+\(\exp(O(1/\eps))\,\poly(\log N)\) guarantee. Second, in the long-horizon
+regime \(T\ge N(A/J)^2\), we eliminate the classical \(\sqrt{\log N}\)
+factor from \(O(\sqrt{NT\log N})\) to obtain the tight \(O(\sqrt{NT})\)
+rate in the mixed-play model, showing that the naive \(N^N\)-map union
+bound pays an avoidable logarithmic overhead (whereas \(\Omega(\sqrt{NT\log N})\)
+barriers rely on realized-action scoring). A single oblivious lower-bound
+construction matches all three regimes uniformly through the crossover.
+The \(O(\sqrt{NT})\) upper bound is established via minimax duality and a
+summable bound on posterior-row changes under stationary play; it is a
+non-constructive existence guarantee, while an explicit multiscale Hedge
+algorithm achieves the tight small-horizon rate.
 
 \medskip\noindent\textbf{Code:} \url{https://github.com/aSleepyTree/minimax-swap-regret}
 \end{abstract}

@@ -1,6 +1,6 @@
 # Minimax Swap Regret with Full Information
 
-**Zhen Zou** · December 17, 2026 · [Read the paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex)
+**Zhen Zou** · [Read the paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex)
 
 At each round the learner chooses a distribution $p_t$ on $N$ actions and observes the entire loss vector $\ell_t\in[0,1]^N$. One map $F$ can redirect each action to a different destination in hindsight. The score uses the mixed probabilities directly and takes the maximum **inside** the expectation.
 
