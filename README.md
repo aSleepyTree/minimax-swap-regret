@@ -4,18 +4,18 @@
 
 At each round the learner chooses a distribution $p_t$ on $N$ actions and observes the entire loss vector $\ell_t\in[0,1]^N$. One map $F$ can redirect each action to a different destination in hindsight. The score uses the mixed probabilities directly and takes the maximum **inside** the expectation.
 
-$$
+```math
 \mathbb{E}\left[\max_{F:[N]\to[N]}\sum_{t=1}^T\sum_{i=1}^N p_t(i)
 \bigl(\ell_t(i)-\ell_t(F(i))\bigr)\right].
-$$
+```
 
 ## Main theorem
 
 For $N\ge 2$ and $T\ge 1$, put $A=1+\ln N$ and $J=1+\ln A$. The minimax **total** score satisfies
 
-$$
-\boxed{\displaystyle V(N,T)\asymp\min\left\{T,\frac{TJ}{1+\ln T},\sqrt{NT}\right\}.}
-$$
+```math
+\boxed{V(N,T)\asymp\min\left\{T,\frac{TJ}{1+\ln T},\sqrt{NT}\right\}.}
+```
 
 The constants are universal. One oblivious distribution forces the lower bound against every learner. A deterministic mixed policy attains the upper bound even when the adversary sees the current distribution. For $N=1$ the value is zero.
 
@@ -23,7 +23,7 @@ With $T_\ast=N(A/J)^2$, the **average** regret has three regimes.
 
 | Horizon | $V(N,T)/T$ up to universal factors |
 | --- | --- |
-| $1\le T\le N$ | $\min\{1,J/(1+\ln T)\}$ |
+| $1\le T\le N$ | $\min\lbrace 1,J/(1+\ln T)\rbrace$ |
 | $N\le T\le T_\ast$ | $J/A$ |
 | $T\ge T_\ast$ | $\sqrt{N/T}$ |
 
